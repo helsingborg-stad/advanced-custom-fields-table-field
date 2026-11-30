@@ -2,6 +2,8 @@
 
 class acf_field_table extends acf_field {
 
+	public array $settings;
+
 	/*
 	*  __construct
 	*
