@@ -896,7 +896,7 @@
 
 				p.data = t.update_table_data_version( p.data );
 
-				p.obj_root.find( 'input.table' ).val( encodeURIComponent( JSON.stringify( p.data ).replace( /\\"/g, '\\"' ) ) );
+				p.obj_root.find( 'input.table' ).val( encodeURIComponent( JSON.stringify( p.data ) ) );
 
 			// }
 		};
@@ -1052,6 +1052,9 @@
 				// prevent XSS injection
 				cell_editor_val = cell_editor_val.replace( /\<(script)/ig, '&#060;$1' );
 				cell_editor_val = cell_editor_val.replace( /\<\/(script)/ig, '&#060;/$1' );
+
+				// sanitize the HTML before it is rendered in the admin table
+				cell_editor_val = DOMPurify.sanitize( cell_editor_val );
 
 				cell_editor.next().html( cell_editor_val );
 
