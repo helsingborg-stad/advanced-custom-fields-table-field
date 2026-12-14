@@ -943,9 +943,6 @@
 				// makes json string from data object
 				var data = JSON.stringify( p.data );
 
-				// adds backslash to all \" in JSON string because encodeURIComponent() strippes backslashes
-				data.replace( /\\"/g, '\\"' );
-
 				// encodes the JSON string to URI component, the format, the JSON string is saved to the database
 				data = encodeURIComponent( data )
 
@@ -1107,6 +1104,9 @@
 				// prevent XSS injection
 				cell_editor_val = cell_editor_val.replace( /\<(script)/ig, '&#060;$1' );
 				cell_editor_val = cell_editor_val.replace( /\<\/(script)/ig, '&#060;/$1' );
+
+				// sanitize the HTML before it is rendered in the admin table
+				cell_editor_val = DOMPurify.sanitize( cell_editor_val );
 
 				cell_editor.next().html( cell_editor_val );
 

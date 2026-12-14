@@ -168,7 +168,8 @@
 			// Note: This function can be removed if not used
 
 			/// scripts
-			wp_enqueue_script( 'acf-input-table', $this->settings['dir_url'] . 'js/input-v4.js', array( 'jquery', 'acf-input' ), $this->settings['version'], true );
+			wp_register_script( 'acf-table-dompurify', $this->settings['dir_url'] . 'js/vendor/purify.min.js', array(), '3.5.1', true );
+			wp_enqueue_script( 'acf-input-table', $this->settings['dir_url'] . 'js/input-v4.js', array( 'jquery', 'acf-input', 'acf-table-dompurify' ), $this->settings['version'], true );
 
 			// styles
 			wp_register_style( 'acf-input-table', $this->settings['dir_url'] . 'css/input.css', array( 'acf-input' ), $this->settings['version'] );
