@@ -385,6 +385,28 @@
 
 		};
 
+		// CELL CONTENT {
+		//
+		// Cells can contain HTML from other users. "data-source" has the HTML of the cell,
+		// which is what is edited and saved. The cell itself only shows sanitized HTML.
+
+			t.cell_sanitize = function( html ) {
+
+				return DOMPurify.sanitize( html, { ADD_ATTR: [ 'target' ] } );
+			};
+
+			t.cell_get_html = function( obj_cont ) {
+
+				return obj_cont.attr( 'data-source' ) || '';
+			};
+
+			t.cell_set_html = function( obj_cont, html ) {
+
+				obj_cont.attr( 'data-source', html ).html( t.cell_sanitize( html ) );
+			};
+
+		// }
+
 		t.table_render = function( p ) {
 
 			// TABLE HTML MAIN {
@@ -426,7 +448,10 @@
 
 					for ( i in p.data.h ) {
 
-						p.obj_header_insert.before( t.param.htmltable.header_cell.replace( '<!--ph-->', p.data.h[ i ].c.replace( /xxx&quot/g, '"' ) ) );
+						var header_cell = $( t.param.htmltable.header_cell );
+
+						t.cell_set_html( header_cell.find( '.acf-table-header-cont' ), p.data.h[ i ].c.replace( /xxx&quot/g, '"' ) );
+						p.obj_header_insert.before( header_cell );
 					}
 				}
 
@@ -458,7 +483,10 @@
 
 						for( i in p.data.b[ row_i ] ) {
 
-							row_insert.before( t.param.htmltable.body_cell.replace( '<!--ph-->', p.data.b[ row_i ][ i ].c.replace( /xxx&quot/g, '"' ) ) );
+							var body_cell = $( t.param.htmltable.body_cell );
+
+							t.cell_set_html( body_cell.find( '.acf-table-body-cont' ), p.data.b[ row_i ][ i ].c.replace( /xxx&quot/g, '"' ) );
+							row_insert.before( body_cell );
 						}
 
 						row_i = row_i + 1
@@ -853,7 +881,7 @@
 				p.obj_table.find( '.acf-table-header-cont' ).each( function() {
 
 					p.data.h[ i ] = {};
-					p.data.h[ i ].c = $( this ).html();
+					p.data.h[ i ].c = t.cell_get_html( $( this ) );
 
 					i = i + 1;
 				} );
@@ -872,7 +900,7 @@
 					$( this ).find( '.acf-table-body-cell .acf-table-body-cont' ).each( function() {
 
 						p.data.b[ i ][ i2 ] = {};
-						p.data.b[ i ][ i2 ].c = $( this ).html();
+						p.data.b[ i ][ i2 ].c = t.cell_get_html( $( this ) );
 
 						i2 = i2 + 1;
 					} );
@@ -950,12 +978,13 @@
 
 			if ( p['that'] ) {
 
-				var that_val = p['that'].find( '.acf-table-body-cont, .acf-table-header-cont' ).html();
+				var that_val = t.cell_get_html( p['that'].find( '.acf-table-body-cont, .acf-table-header-cont' ) );
 
 				t.state.current_cell_obj = p['that'];
 				t.state.cell_editor_is_open = true;
 
-				p['that'].prepend( t.param.htmleditor ).find( '.acf-table-cell-editor-textarea' ).html( that_val ).focus();
+				// "<" is escaped so that the content can not close the textarea
+				p['that'].prepend( t.param.htmleditor ).find( '.acf-table-cell-editor-textarea' ).html( that_val.replace( /</g, '&lt;' ) ).focus();
 			}
 		};
 
@@ -1053,10 +1082,11 @@
 				cell_editor_val = cell_editor_val.replace( /\<(script)/ig, '&#060;$1' );
 				cell_editor_val = cell_editor_val.replace( /\<\/(script)/ig, '&#060;/$1' );
 
-				// sanitize the HTML before it is rendered in the admin table
-				cell_editor_val = DOMPurify.sanitize( cell_editor_val );
+				// keeps the content as it is when it was not edited
+				if ( cell_editor_textarea.val() !== cell_editor_textarea.prop( 'defaultValue' ) ) {
 
-				cell_editor.next().html( cell_editor_val );
+					t.cell_set_html( cell_editor.next(), t.cell_sanitize( cell_editor_val ) );
+				}
 
 				t.table_build_json( p );
 

@@ -22,7 +22,7 @@ class acf_field_table extends acf_field {
 		*  settings (array) Array of settings
 		*/
 		$this->settings = array(
-			'version' => '1.3.8',
+			'version' => '1.3.8.1', // changed to make browsers load the new scripts
 			'dir_url' => plugins_url( '', __FILE__ ) . '/',
 		);
 
@@ -237,7 +237,7 @@ class acf_field_table extends acf_field {
 			}
 
 			$e .= '<div class="acf-input-wrap">';
-				$e .= '<input type="hidden" data-field-options="' . urlencode( wp_json_encode( $data_field ) ) . '" id="' . esc_attr( $field['id'] ) . '"  class="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $field['name'] ) . '" value="' . $field['value'] . '"/>';
+				$e .= '<input type="hidden" data-field-options="' . urlencode( wp_json_encode( $data_field ) ) . '" id="' . esc_attr( $field['id'] ) . '"  class="' . esc_attr( $field['type'] ) . '" name="' . esc_attr( $field['name'] ) . '" value="' . esc_attr( $field['value'] ) . '"/>';
 			$e .= '</div>';
 
 		$e .= '</div>';
